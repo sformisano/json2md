@@ -34,7 +34,9 @@ pub(crate) enum Error {
         #[source]
         source: io::Error,
     },
-    #[error("output '{}' resolves to supplied file '{}'; choose a separate output path", output.display(), input.display())]
+    #[error("output path '{}' must end in a file name", path.display())]
+    OutputFileName { path: PathBuf },
+    #[error("output '{}' is the same file as supplied file '{}'; choose a separate output path", output.display(), input.display())]
     OutputAlias { output: PathBuf, input: PathBuf },
 }
 

@@ -24,5 +24,11 @@ serde_json.workspace = true
 thiserror.workspace = true
 tempfile = "3"
 
+[target.'cfg(any(unix, windows))'.dependencies]
+file-id = "0.2.3"
+
+[target.'cfg(unix)'.dependencies]
+libc = "0.2"
+
 [lints]
 workspace = true

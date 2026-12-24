@@ -32,16 +32,32 @@ display a root scalar, supply an object wrapper, such as `{"items": [1, 2]}`, wi
 a matching schema and reference `items` in the template. There is no named
 variable for the entire input document.
 
-Rendering converts JSON values directly into MiniJinja values. Integer
-representations are exact within the renderer's signed or unsigned 128-bit range.
-Decimal and exponent representations use finite `f64` and can lose precision. Numbers outside these
-ranges produce `Error::Render`, including when another dependency enables
-Serde JSON's arbitrary-precision representation. Validation alone does not
-apply the renderer's numeric limits.
-
 The caller owns file loading, output writes, domain rules, and provider operations.
 The library has no filesystem loader, application configuration, or plugin registry.
 The CLI owns file access and command-line behavior.
+
+### Numbers
+
+The library enables the `arbitrary-precision` feature of `jsonschema`, which also
+enables `serde_json/arbitrary_precision`. JSON parsing keeps every digit, and
+validation compares integers exactly at any size.
+
+Rendering converts JSON values directly into MiniJinja values. Integer
+representations are exact within the renderer's signed or unsigned 128-bit range.
+Decimal and exponent representations use finite `f64` and can lose precision.
+Numbers outside these ranges produce `Error::Render`. Validation alone does not
+apply the renderer's numeric limits.
+
+Cargo unifies features, so `serde_json/arbitrary_precision` applies to every crate
+in the consuming build that uses the same `serde_json` version. It stores each
+number as text, and it can change how Serde's flattened and untagged types
+deserialize numbers.
+
+With this feature, Serde JSON reserves the object key `$serde_json::private::Number`.
+When parsing into `Value`, an object that starts with this key becomes the number
+in its string value, or fails to parse. This applies to parsed JSON text, including
+CLI input. A `Value` object that the caller constructs with this key stays an object
+during rendering.
 
 ## CLI contract
 
@@ -56,8 +72,14 @@ The CLI has no unchecked mode or separate validation step.
 The complete rendered string is written to standard output by default.
 `--output PATH` writes that string to a file and leaves standard output empty.
 Output bytes are unchanged, including Unicode, quotes, and trailing newlines.
-Input files are read without modification. An output path resolving to an input,
-schema, or template file is rejected.
+Input files are read without modification.
+
+An output path must end in a file name. Paths such as `/`, `..`, `out/`, and `out/.`
+are rejected before output is staged.
+An output that is the same file as the input, schema, or template is rejected.
+On Unix and Windows, this check compares file identities and covers symlinks and
+hard links. It does not need permission to read the existing output. Other targets
+compare resolved paths, which cannot detect hard links.
 
 All read, parse, construction, validation, rendering, and write failures return
 a nonzero exit status. Diagnostics go to standard error and identify the relevant
@@ -69,6 +91,9 @@ produces no partial Markdown. File output is staged in the destination directory
 and atomically replaces the destination only after the complete write succeeds.
 Failures preserve an existing output file. The destination directory must exist.
 Replacement uses the temporary file's permissions and replaces a destination symlink itself.
+This includes a symlink whose target is missing, loops, or passes through a regular file.
+If the target cannot be checked for another reason, such as denied access, the command fails
+and keeps the symlink.
 This does not promise crash durability. A standard-output I/O failure can leave
 bytes already accepted by the receiving stream.
 
@@ -92,6 +117,13 @@ The `tojson` filter serializes values as JSON, including structured metadata ins
 Undefined values use strict behavior: accessing an absent variable can fail rendering.
 Optional values need a guard, such as `{% if summary is defined %}`.
 A JSON `null` value is present and differs from a missing variable.
+
+MiniJinja provides the global functions `range`, `dict`, `debug`, and `namespace`.
+A top-level input property with one of these names hides the function. When the property
+is absent, the name refers to the function. The `{% if range is defined %}` guard then
+treats the field as present. Put such optional fields inside an object property and guard
+the nested field, as in `{% if document.range is defined %}`. Nested lookups never reach
+the global functions, and `range(3)` remains callable.
 
 Output has no automatic HTML or Markdown escaping. The final template newline is
 preserved. Callers choose escaping and sanitization for their output destination.

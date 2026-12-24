@@ -16,3 +16,9 @@ mod failures;
 
 #[path = "integration/examples.rs"]
 mod examples;
+
+#[path = "integration/numbers.rs"]
+mod numbers;
+
+#[path = "integration/output_paths.rs"]
+mod output_paths;

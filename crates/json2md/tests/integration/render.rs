@@ -150,3 +150,69 @@ fn invalid_runtime_operation_is_a_render_error() {
     ));
     assert!(view.render(&json!({"divisor": 2})).is_ok());
 }
+
+#[test]
+fn absent_top_level_fields_fall_back_to_same_named_builtin_functions() {
+    for name in ["range", "dict", "debug", "namespace"] {
+        let view = View::new(
+            &json!({"type": "object"}),
+            &format!("{{% if {name} is defined %}}defined{{% else %}}missing{{% endif %}}|{{{{ {name} is string }}}}"),
+        )
+        .unwrap();
+
+        assert_eq!(view.render(&json!({})).unwrap(), "defined|False", "{name}");
+        assert_eq!(
+            view.render(&json!({name: "text"})).unwrap(),
+            "defined|True",
+            "{name}"
+        );
+    }
+}
+
+#[test]
+fn object_wrapper_distinguishes_fields_named_like_builtin_functions() {
+    for name in ["range", "dict", "debug", "namespace"] {
+        let view = View::new(
+            &json!({
+                "type": "object",
+                "properties": {
+                    "document": {
+                        "type": "object",
+                        "properties": {name: {"type": ["string", "null"]}}
+                    }
+                },
+                "required": ["document"]
+            }),
+            &format!(
+                "{{% if document.{name} is defined %}}{{{{ document.{name} is none }}}}|{{{{ document.{name} }}}}{{% else %}}missing{{% endif %}}"
+            ),
+        )
+        .unwrap();
+
+        for (document, expected) in [
+            (json!({}), "missing"),
+            (json!({name: null}), "True|None"),
+            (json!({name: "text"}), "False|text"),
+        ] {
+            assert_eq!(
+                view.render(&json!({"document": document})).unwrap(),
+                expected,
+                "{name}"
+            );
+        }
+    }
+}
+
+#[test]
+fn builtin_functions_remain_callable_beside_wrapped_fields() {
+    let view = View::new(
+        &json!({"type": "object", "required": ["document"]}),
+        "{% for i in range(3) %}{{ i }}{% endfor %}|{{ dict(a=1).a }}|{% set ns = namespace(n=2) %}{{ ns.n }}|{{ debug() is string }}|{{ document.range }}",
+    )
+    .unwrap();
+
+    assert_eq!(
+        view.render(&json!({"document": {"range": "1-3"}})).unwrap(),
+        "012|1|2|True|1-3"
+    );
+}

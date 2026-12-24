@@ -184,7 +184,59 @@ rejects `null` for `summary`.
 `View::new` checks the schema and template separately. It does not prove that
 the template can render every input accepted by the schema.
 
+#### Fields named like built-in functions
+
+MiniJinja provides the global functions `range`, `dict`, `debug`, and `namespace`.
+When an optional top-level field with one of these names is absent, the name refers
+to the function. `{% if range is defined %}` is then true even though the input has
+no `range`.
+
+Put these fields inside an object. This example uses `document` as the object name.
+
+```json
+{ "document": { "title": "Release 0.1", "range": "0.1 to 0.2" } }
+```
+
+Require the object in the schema. Leave the nested field optional.
+
+```json
+{
+  "type": "object",
+  "properties": {
+    "document": {
+      "type": "object",
+      "properties": {
+        "title": { "type": "string" },
+        "range": { "type": "string" }
+      },
+      "required": ["title"]
+    }
+  },
+  "required": ["document"]
+}
+```
+
+Guard the nested field with `is defined`.
+
+```jinja
+# {{ document.title }}
+{% if document.range is defined %}
+Versions: {{ document.range }}
+{% endif %}
+```
+
+The guarded line appears only when the input contains `range`. Calls such as
+`range(3)` still work.
+
 ## Rendering behavior
+
+Integers render exactly within the signed or unsigned 128-bit range. Integers outside
+that range return `Error::Render`. Schema validation compares integers exactly at any size.
+Decimal and exponent values render as `f64` and can lose precision.
+
+The library enables `serde_json/arbitrary_precision` for your whole build. See
+[numbers](https://github.com/sformisano/json2md/blob/main/docs/architecture.md#numbers)
+for its effect on other crates and one reserved object key.
 
 The renderer preserves Markdown and HTML characters without automatic escaping.
 For example, a JSON string containing `**bold**` produces `**bold**` in the output.
@@ -232,7 +284,8 @@ cargo run --locked -p json2md-cli -- render examples/assets/note.json \
 Every render validates its input. Failures produce diagnostics on standard error
 and a nonzero exit status. Validation or rendering failures produce no Markdown.
 An unsuccessful operation preserves an existing output file.
-Output cannot replace an input, schema, or template file.
+The output path must end in a file name. The CLI rejects output that points to the input,
+schema, or template. On Unix and Windows, this includes hard links.
 See the [CLI contract](https://github.com/sformisano/json2md/blob/main/docs/architecture.md#cli-contract) for output and diagnostic details.
 
 ## Development

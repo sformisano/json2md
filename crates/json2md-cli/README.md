@@ -24,6 +24,8 @@ executing the template. Markdown goes to standard output unless `--output` is su
 Diagnostics go to standard error. Failures return a nonzero exit status.
 Validation and rendering failures produce no Markdown. A failed operation preserves
 an existing output file. Input files are not modified.
+The output path must end in a file name. The CLI rejects output that points to the input,
+schema, or template. On Unix and Windows, this includes hard links.
 
 See the [project README](https://github.com/sformisano/json2md#readme) for a complete
 data, schema, and template example, and the

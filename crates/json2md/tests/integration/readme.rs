@@ -24,3 +24,31 @@ fn release_note_files_and_invalid_title_match_the_readme() {
     assert_eq!(diagnostic, "/title: 42 is not of type \"string\"");
     assert!(include_str!("../../../../README.md").contains(&format!("```text\n{diagnostic}\n```")));
 }
+
+#[test]
+fn wrapped_optional_field_matches_the_readme() {
+    const README: &str = include_str!("../../../../README.md");
+    const INPUT: &str = r#"{ "document": { "title": "Release 0.1", "range": "0.1 to 0.2" } }"#;
+    const TEMPLATE: &str = "# {{ document.title }}\n{% if document.range is defined %}\nVersions: {{ document.range }}\n{% endif %}\n";
+    assert!(README.contains(&format!("```json\n{INPUT}\n```")));
+    assert!(README.contains(&format!("```jinja\n{TEMPLATE}```")));
+    let schema = README
+        .split("Require the object in the schema. Leave the nested field optional.\n\n```json\n")
+        .nth(1)
+        .and_then(|rest| rest.split("```").next())
+        .expect("the README contains the wrapper schema");
+    let schema: Value = serde_json::from_str(schema).unwrap();
+    let mut input: Value = serde_json::from_str(INPUT).unwrap();
+    let view = View::new(&schema, TEMPLATE).unwrap();
+
+    assert_eq!(
+        view.render(&input).unwrap(),
+        "# Release 0.1\n\nVersions: 0.1 to 0.2\n\n"
+    );
+    input["document"]
+        .as_object_mut()
+        .unwrap()
+        .remove("range")
+        .unwrap();
+    assert_eq!(view.render(&input).unwrap(), "# Release 0.1\n\n");
+}
