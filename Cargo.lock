@@ -453,7 +453,7 @@ dependencies = [
 
 [[package]]
 name = "json2md"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "jsonschema",
  "minijinja",
@@ -463,7 +463,7 @@ dependencies = [
 
 [[package]]
 name = "json2md-cli"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "clap",
  "file-id",

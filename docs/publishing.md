@@ -43,13 +43,13 @@ From outside the checkout, install the published CLI and compare its output with
 the committed release-note Markdown:
 
 ```sh
-cargo install --locked json2md-cli --version 0.1.0
+cargo install --locked json2md-cli --version 0.2.0
 json2md render note.json --schema note.schema.json --template note.j2
 ```
 
 Use the files linked in the [README example](../README.md#from-json-to-markdown).
 Also compile and run the README's Rust example in a fresh project using
-`json2md = "0.1"`, and check that the [API documentation](https://docs.rs/json2md)
+`json2md = "0.2"`, and check that the [API documentation](https://docs.rs/json2md)
 builds successfully. These registry checks confirm delivery after publication.
 
 
@@ -78,16 +78,16 @@ Download the archive and its checksum file for your platform.
 On Linux, verify and extract the x86_64 archive with:
 
 ```sh
-sha256sum --check json2md-v0.1.0-x86_64-unknown-linux-musl.tar.gz.sha256
-tar -xzf json2md-v0.1.0-x86_64-unknown-linux-musl.tar.gz
+sha256sum --check json2md-v0.2.0-x86_64-unknown-linux-musl.tar.gz.sha256
+tar -xzf json2md-v0.2.0-x86_64-unknown-linux-musl.tar.gz
 ```
 
 On macOS, use `shasum -a 256 -c` with the downloaded checksum filename.
 On Windows, use PowerShell's `Get-FileHash` and compare its SHA256 value with the checksum file:
 
 ```powershell
-Get-FileHash .\json2md-v0.1.0-x86_64-pc-windows-msvc.zip -Algorithm SHA256
-Expand-Archive .\json2md-v0.1.0-x86_64-pc-windows-msvc.zip -DestinationPath .\json2md
+Get-FileHash .\json2md-v0.2.0-x86_64-pc-windows-msvc.zip -Algorithm SHA256
+Expand-Archive .\json2md-v0.2.0-x86_64-pc-windows-msvc.zip -DestinationPath .\json2md
 ```
 
 Place the extracted binary in a directory on your `PATH`.
@@ -95,7 +95,7 @@ Check `json2md --version`, then run the [CLI example](../README.md#render-files-
 
 ## Publish GitHub binaries
 
-The [release workflow](../.github/workflows/release.yml) builds binaries from an existing stable tag, such as `v0.1.0`.
+The [release workflow](../.github/workflows/release.yml) builds binaries from an existing stable tag, such as `v0.2.0`.
 It requires the tag to match the workspace version and resolves it to one commit before starting builds.
 It uses Rust 1.98.1 and the committed lockfile.
 A `v*` tag push starts the workflow automatically. Tag names must use `vMAJOR.MINOR.PATCH`.
@@ -104,14 +104,14 @@ Publish the crates and check their consumers before creating a new release tag.
 Create the tag at the verified release commit:
 
 ```sh
-git tag v0.1.0
-git push origin v0.1.0
+git tag v0.2.0
+git push origin v0.2.0
 ```
 
 For an existing tag, start the workflow from `main` without changing the tag:
 
 ```sh
-gh workflow run release.yml --repo sformisano/json2md --ref main -f tag=v0.1.0
+gh workflow run release.yml --repo sformisano/json2md --ref main -f tag=v0.2.0
 gh run list --repo sformisano/json2md --workflow release.yml
 ```
 
