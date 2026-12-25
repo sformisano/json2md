@@ -14,7 +14,7 @@ categories = ["template-engine", "text-processing"]
 include = ["src/**", "README.md", "LICENSE"]
 
 [dependencies]
-jsonschema = { version = "0.58.6", default-features = false, features = ["arbitrary-precision", "idna"] }
+jsonschema = { version = "0.65.0", default-features = false, features = ["arbitrary-precision", "idna"] }
 minijinja = { version = "2.24.0", default-features = false, features = ["builtins", "debug", "json", "loader", "serde"] }
 serde_json.workspace = true
 thiserror.workspace = true
