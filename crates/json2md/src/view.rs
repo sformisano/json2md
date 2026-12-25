@@ -61,10 +61,28 @@ impl View {
     /// Validates input and renders it as Markdown.
     ///
     /// Object properties become top-level template variables. Output is returned
-    /// only after the entire render succeeds. Input is neither mutated nor
-    /// normalized; schema defaults do not fill missing properties. Integer
-    /// representations use the renderer's 128-bit range; decimal and exponent
-    /// representations use finite `f64` and can lose precision.
+    /// only after the entire render succeeds. The input stays unchanged. Schema
+    /// defaults leave missing properties absent. Validation compares integers
+    /// exactly. Rendered integers use the renderer's 128-bit range. Decimal and
+    /// exponent representations use finite `f64` and can lose precision.
+    ///
+    /// The names `range`, `dict`, `debug`, and `namespace` refer to MiniJinja
+    /// functions when the input has no top-level property with that name, so
+    /// `is defined` is true for them. Put optional fields with these names inside
+    /// an object property. Guard the nested field with `is defined`.
+    ///
+    /// ```
+    /// use json2md::View;
+    /// use serde_json::json;
+    ///
+    /// let view = View::new(
+    ///     &json!({"type": "object", "required": ["document"]}),
+    ///     "{% if document.range is defined %}{{ document.range }}{% else %}none{% endif %}",
+    /// )?;
+    /// assert_eq!(view.render(&json!({"document": {"range": "1-3"}}))?, "1-3");
+    /// assert_eq!(view.render(&json!({"document": {}}))?, "none");
+    /// # Ok::<(), Box<dyn std::error::Error>>(())
+    /// ```
     ///
     /// # Errors
     ///

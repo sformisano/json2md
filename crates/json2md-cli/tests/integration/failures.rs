@@ -192,3 +192,43 @@ fn output_symlinks_cannot_overwrite_the_input_schema_or_template() {
         assert!(destination.is_symlink());
     }
 }
+
+fn assert_shares_contents(asset: &Path, alias: &Path) {
+    fs::write(asset, b"written through the asset").expect("write through the asset");
+    assert_eq!(read(alias), b"written through the asset");
+}
+
+#[test]
+fn output_hard_links_cannot_replace_the_input_schema_or_template() {
+    for index in 0..3 {
+        let assets = Assets::new();
+        let asset = assets.paths()[index];
+        let destination = assets.path("hard-link.md");
+        fs::hard_link(asset, &destination).expect("create a hard link to the supplied asset");
+
+        assert_output_alias_preserves_assets(&assets, &destination);
+        assert_shares_contents(asset, &destination);
+    }
+}
+
+#[cfg(unix)]
+#[test]
+fn output_symlinks_to_hard_links_cannot_replace_the_input_schema_or_template() {
+    use std::os::unix::fs::symlink;
+
+    for index in 0..3 {
+        let assets = Assets::new();
+        let asset = assets.paths()[index];
+        let hard_link = assets.path("hard-link.md");
+        fs::hard_link(asset, &hard_link).expect("create a hard link to the supplied asset");
+        let destination = assets.path("symlink.md");
+        symlink(&hard_link, &destination).expect("create a symlink to the hard link");
+
+        assert_output_alias_preserves_assets(&assets, &destination);
+        assert_eq!(
+            fs::read_link(&destination).expect("the output is still a symlink"),
+            hard_link
+        );
+        assert_shares_contents(asset, &hard_link);
+    }
+}

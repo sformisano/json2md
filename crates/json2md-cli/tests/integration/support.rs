@@ -32,6 +32,14 @@ impl Assets {
         fs::copy(fixture_path(fixture), path).expect("copy a committed fixture into the case");
     }
 
+    pub(super) fn write(&self, path: &Path, contents: &str) {
+        fs::write(path, contents).expect("write case-specific asset contents");
+    }
+
+    pub(super) fn directory(&self) -> &Path {
+        self.directory.path()
+    }
+
     pub(super) fn path(&self, name: &str) -> PathBuf {
         self.directory.path().join(name)
     }
@@ -53,6 +61,14 @@ impl Assets {
     pub(super) fn render(&self, output: Option<&Path>) -> Output {
         render(&self.input, &self.schema, &self.template, output)
     }
+
+    /// Runs the binary inside the case directory, so relative output stays in the case.
+    pub(super) fn render_from_directory(&self, output: &Path) -> Output {
+        command(&self.input, &self.schema, &self.template, Some(output))
+            .current_dir(self.directory())
+            .output()
+            .expect("execute the actual json2md binary")
+    }
 }
 
 pub(super) fn fixture_path(name: &str) -> PathBuf {
@@ -71,6 +87,12 @@ pub(super) fn render(
     template: &Path,
     output: Option<&Path>,
 ) -> Output {
+    command(input, schema, template, output)
+        .output()
+        .expect("execute the actual json2md binary")
+}
+
+fn command(input: &Path, schema: &Path, template: &Path, output: Option<&Path>) -> Command {
     let mut command = Command::new(env!("CARGO_BIN_EXE_json2md"));
     command
         .arg("render")
@@ -82,7 +104,7 @@ pub(super) fn render(
     if let Some(path) = output {
         command.arg("--output").arg(path);
     }
-    command.output().expect("execute the actual json2md binary")
+    command
 }
 
 pub(super) fn read(path: &Path) -> Vec<u8> {
