@@ -1,6 +1,6 @@
 # Architecture
 
-`json2md` v0.1 is a synchronous Rust library for validating JSON and rendering
+`json2md` is a synchronous Rust library for validating JSON and rendering
 Markdown. JSON is the source of truth. Consuming projects supply each schema,
 template, and their pairing.
 
@@ -192,7 +192,7 @@ Shared examples and integration tests remain repository assets; see
 
 ## Deferred compatibility checking
 
-Compile-time schema-template compatibility checking is outside v0.1.
+Compile-time schema-template compatibility checking is deferred.
 There is no build hook, procedural macro, or static template analyzer.
 Runtime validation remains necessary regardless of any future build integration.
 

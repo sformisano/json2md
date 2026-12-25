@@ -72,7 +72,7 @@ The library requires Rust 1.98 or later. Add these dependencies to your `Cargo.t
 
 ```toml
 [dependencies]
-json2md = "0.1"
+json2md = "0.2"
 serde_json = "1.0"
 ```
 
@@ -246,7 +246,7 @@ The final template newline is preserved.
 Library callers load files and write output. Schema references within the supplied
 document are supported; external schema retrieval and template file loading are disabled.
 Known schema formats are validated. Compile-time schema-template compatibility
-checking is outside v0.1. See the [architecture contract](https://github.com/sformisano/json2md/blob/main/docs/architecture.md)
+checking is deferred. See the [architecture contract](https://github.com/sformisano/json2md/blob/main/docs/architecture.md)
 for schema drafts, numeric limits, errors, and trust boundaries.
 
 ## Render files with the CLI

@@ -19,7 +19,7 @@ doc = false
 
 [dependencies]
 clap = { version = "4.5", features = ["derive"] }
-json2md = { version = "0.1.0", path = "../json2md" }
+json2md = { version = "0.2.0", path = "../json2md" }
 serde_json.workspace = true
 thiserror.workspace = true
 tempfile = "3"
