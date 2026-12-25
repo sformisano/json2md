@@ -154,7 +154,7 @@ jobs:
         run: |
           mkdir -p target/release-smoke
           if [[ "$BINARY_SUFFIX" == .exe ]]; then
-            unzip "dist/json2md-${RELEASE_TAG}-${TARGET}.zip" -d target/release-smoke
+            python3 -m zipfile -e "dist/json2md-${RELEASE_TAG}-${TARGET}.zip" target/release-smoke
           else
             tar -xzf "dist/json2md-${RELEASE_TAG}-${TARGET}.tar.gz" -C target/release-smoke
           fi
